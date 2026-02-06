@@ -267,16 +267,20 @@ async function main() {
     .name("opencode-mcp")
     .description("MCP server for OpenCode CLI integration")
     .version("1.1.4")
-    .requiredOption("-m, --model <model>", "Primary model to use (e.g., google/gemini-2.5-pro)")
+    .option("-m, --model <model>", "Primary model to use (e.g., google/gemini-2.5-pro)")
     .option("-f, --fallback-model <model>", "Fallback model for quota/error situations")
     .parse();
 
   const options = program.opts();
 
+  // Get model from command line or environment variable
+  const primaryModel = options.model || process.env.MODEL || process.env.OPENCODE_MODEL || "google/gemini-2.5-pro";
+  const fallbackModel = options.fallbackModel || process.env.FALLBACK_MODEL || process.env.OPENCODE_FALLBACK_MODEL;
+
   // Store server configuration globally
   serverConfig = {
-    primaryModel: options.model,
-    fallbackModel: options.fallbackModel
+    primaryModel: primaryModel,
+    fallbackModel: fallbackModel
   };
 
   Logger.debug("init opencode-mcp-tool with model:", serverConfig.primaryModel);
@@ -297,4 +301,4 @@ export function getServerConfig(): ServerConfig {
 main().catch((error) => {
   Logger.error("Fatal error:", error);
   process.exit(1);
-}); 
+});
